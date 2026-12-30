@@ -743,11 +743,15 @@
     });
   });
 
-  // Checkout animation, then WhatsApp opens
+  // Open WhatsApp during the click to avoid popup blockers.
   const checkout = document.getElementById("checkout");
   checkout.addEventListener("click", e => {
     if (checkout.disabled || checkout.dataset.busy) return;
     e.stopImmediatePropagation();
+    const lines = cart.map(it => `- Paquete ${it.name} ($${it.price})`).join("\n");
+    const total = cart.reduce((s, it) => s + Number(it.price), 0);
+    const msg = `Hola, quiero cotizar lo siguiente:\n${lines}\nTotal estimado: $${total}`;
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
     checkout.dataset.busy = "1";
     checkout.classList.add("loading");
     checkout.innerHTML = '<span class="spinner"></span>Enviando su pedido…';
@@ -755,10 +759,6 @@
       checkout.innerHTML = "Proceder con compra";
       checkout.classList.remove("loading");
       delete checkout.dataset.busy;
-      const lines = cart.map(it => `- Paquete ${it.name} ($${it.price})`).join("\n");
-      const total = cart.reduce((s, it) => s + Number(it.price), 0);
-      const msg = `Hola, quiero cotizar lo siguiente:\n${lines}\nTotal estimado: $${total}`;
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
     }, 1100);
   }, true);
 </script>
